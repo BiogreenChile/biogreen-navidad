@@ -74,6 +74,7 @@ const serial = ymd => { const e = ed(ymd), w = dow(e); return Math.floor((e-w-4)
 const ymdDe = e => new Date(e*86400000).toISOString().slice(0,10);
 const deSerial = s => { const w = Math.floor(s/5); return ymdDe(4 + w*7 + (s - w*5)); };
 const fmt = ymd => ymd ? DIAS[dow(ed(ymd))] + ' ' + ymd.slice(8,10) + '-' + MESES[+ymd.slice(5,7)-1] : '—';
+const tc = s => String(s||'').toLowerCase().replace(/(^|[\s-])\S/g, m => m.toUpperCase());
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function evaluar(st, hoy){
@@ -110,7 +111,7 @@ async function iniciar(){
   }catch(e){ msg.textContent = 'No se pudieron cargar los plazos. Intenta de nuevo en un momento.'; return; }
   msg.textContent = '';
   DATA.idx = {}; DATA.comunas.forEach(c => DATA.idx[key(c[0])] = c);
-  document.getElementById('comunas').innerHTML = DATA.comunas.map(c => '<option value="' + esc(c[0]) + '">').join('');
+  document.getElementById('comunas').innerHTML = DATA.comunas.map(c => '<option value="' + esc(tc(c[0])) + '">').join('');
   document.getElementById('sug').innerHTML = SUGERIDAS.filter(n => DATA.idx[key(n)]).map(n => '<button type="button" onclick="elegir(\'' + n + '\')">' + n + '</button>').join('');
   document.getElementById('nota').textContent = 'Plazos calculados con las entregas reales de los últimos meses, con un día hábil de margen por la carga de Navidad. «Seguro» significa que el 90% de los pedidos similares llegó dentro de ese plazo. Hoy es ' + fmt(DATA.hoy) + '.';
 }
@@ -123,11 +124,11 @@ function buscar(){
   if(!c){
     const cand = DATA.comunas.filter(x => key(x[0]).indexOf(q) !== -1);
     if(cand.length === 1) c = cand[0];
-    else { msg.textContent = cand.length ? 'Varias coincidencias: ' + cand.slice(0,6).map(x => x[0]).join(', ') + '. Escribe el nombre completo.' : 'No tenemos datos de esa comuna.'; return; }
+    else { msg.textContent = cand.length ? 'Varias coincidencias: ' + cand.slice(0,6).map(x => tc(x[0])).join(', ') + '. Escribe el nombre completo.' : 'No tenemos datos de esa comuna.'; return; }
   }
   const filas = Object.keys(c[3]).map(i => { const st = c[3][i]; return {co: DATA.couriers[i], st: st, ev: evaluar(st, DATA.hoy), hab: +i === c[2]}; });
   filas.sort((a,b) => (b.ev.seguro||'').localeCompare(a.ev.seguro||'') || (b.ev.probable||'').localeCompare(a.ev.probable||'') || a.st[2]-b.st[2]);
-  out.innerHTML = '<div class="res-h">' + esc(c[0]) + '</div><div class="res-sub">' + esc(c[1] || '') + ' · último día para ingresar el pedido y que llegue antes del ' + fmt(LIMITE) + '</div>' + filas.map(f => {
+  out.innerHTML = '<div class="res-h">' + esc(tc(c[0])) + '</div><div class="res-sub">' + esc(c[1] || '') + ' · último día para ingresar el pedido y que llegue antes del ' + fmt(LIMITE) + '</div>' + filas.map(f => {
     const cls = f.ev.seguro ? 'ok' : f.ev.probable ? 'prob' : 'no';
     const fecha = f.ev.seguro ? fmt(f.ev.seguro) : f.ev.probable ? fmt(f.ev.probable) : 'No alcanza';
     const fl = f.ev.seguro ? 'llega seguro' : f.ev.probable ? 'solo si todo sale normal' : 'ya no llega al ' + fmt(LIMITE);
