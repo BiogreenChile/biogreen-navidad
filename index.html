@@ -85,15 +85,19 @@ const DIAS = ['lun','mar','mié','jue','vie','sáb','dom'], MESES = ['ene','feb'
 const key = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const ed = ymd => { const [y,m,d] = ymd.split('-').map(Number); return Math.floor(Date.UTC(y,m-1,d)/86400000); };
 const dow = e => ((e+3)%7+7)%7;
-const serial = ymd => { const e = ed(ymd), w = dow(e); return Math.floor((e-w-4)/7)*5 + Math.min(w,5); };
 const ymdDe = e => new Date(e*86400000).toISOString().slice(0,10);
-const deSerial = s => { const w = Math.floor(s/5); return ymdDe(4 + w*7 + (s - w*5)); };
+const FERIADOS = {'2026-07-16':1,'2026-09-18':1,'2026-10-12':1,'2026-12-08':1,'2026-12-24':1,'2026-12-25':1,'2026-12-31':1,'2027-01-01':1};
+const ED0 = ed('2026-01-01'), SER = [], HAB = [], DIAS_HAB = [];
+(function(){ let c = 0; for(let i = 0; i < 1100; i++){ const e = ED0 + i, y = ymdDe(e), h = dow(e) < 5 && !FERIADOS[y]; SER.push(c); HAB.push(h); if(h){ DIAS_HAB.push(y); c++; } } })();
+const serial = ymd => SER[Math.min(Math.max(ed(ymd) - ED0, 0), 1099)];
+const esHabil = ymd => !!HAB[ed(ymd) - ED0];
+const deSerial = s => DIAS_HAB[Math.min(s, DIAS_HAB.length - 1)];
 const fmt = ymd => ymd ? DIAS[dow(ed(ymd))] + ' ' + ymd.slice(8,10) + '-' + MESES[+ymd.slice(5,7)-1] : '—';
 const tc = s => String(s||'').toLowerCase().replace(/(^|[\s-])\S/g, m => m.toUpperCase());
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function evaluar(st, hoy){
-  const lim = serial(LIMITE) - (dow(ed(LIMITE)) >= 5 ? 1 : 0);
+  const lim = serial(LIMITE) - (esHabil(LIMITE) ? 0 : 1);
   let seguro = null, probable = null; const dias = [];
   for(let e = ed(hoy), fin = ed(LIMITE); e <= fin; e++){
     const y = ymdDe(e), s = serial(y), a90 = s + st[2] + MARGEN, a50 = s + st[1] + MARGEN;
