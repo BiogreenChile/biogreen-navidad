@@ -43,11 +43,7 @@ button.primary:hover{background:var(--green-dark);}
 <body>
 <header class="band"><h1>Calendario de Navidad</h1><p id="sub">¿Hasta qué día puede ingresar un pedido y llegar antes del 23 de diciembre?</p></header>
 <main>
-  <section id="login" class="box">
-    <form id="loginForm"><label for="pwd">Clave de la red</label><input type="password" id="pwd" autocomplete="current-password"/><div class="err" id="err"></div><button class="primary" type="submit">Entrar</button></form>
-  </section>
-
-  <section id="app" class="hidden">
+  <section id="app">
     <div class="box">
       <label for="comuna">Escribe la comuna de entrega</label>
       <input type="text" id="comuna" list="comunas" placeholder="Ej: Providencia" autocomplete="off"/>
@@ -60,7 +56,6 @@ button.primary:hover{background:var(--green-dark);}
   </section>
 </main>
 <script>
-const CANARY = "eyJzYWx0IjogImEwd3BpUTJWMVcwbkZPR3c1akpKZ3c9PSIsICJpdiI6ICI4MlRDWDlsZVkzUUlNQlNLIiwgImN0IjogIlJCM0Y0UG1oNURxVDlPUEZNNUJ2eHhJQjdjMVp6dDUwQ1dXaHVrN3pzNndXNGhyMHpCQ1ZBL0pIL2x3UyJ9";
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzYXIe-LuT4OFnurW8x9NWw_1tvMy_yxHsUimLNC7kJNIjs6Q_k3OoWBCRG6aZ5DSom/exec';
 const LIMITE = '2026-12-23';   // fecha en que el pedido debe estar entregado
 const MARGEN = 1;              // días hábiles extra por la carga de temporada
@@ -90,20 +85,8 @@ function evaluar(st, hoy){
 }
 
 let DATA = null;
-function b64buf(b64){ const bin = atob(b64), buf = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) buf[i] = bin.charCodeAt(i); return buf.buffer; }
-async function claveValida(pwd){
-  try{
-    const p = JSON.parse(atob(CANARY));
-    const mat = await crypto.subtle.importKey('raw', new TextEncoder().encode(pwd), 'PBKDF2', false, ['deriveKey']);
-    const k = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64buf(p.salt), iterations:200000, hash:'SHA-256'}, mat, {name:'AES-GCM', length:256}, false, ['decrypt']);
-    await crypto.subtle.decrypt({name:'AES-GCM', iv:b64buf(p.iv)}, k, b64buf(p.ct));
-    return true;
-  }catch(_){ return false; }
-}
 
 async function iniciar(){
-  document.getElementById('login').classList.add('hidden');
-  document.getElementById('app').classList.remove('hidden');
   const msg = document.getElementById('msg'); msg.textContent = 'Cargando plazos...';
   try{
     const r = await fetch(SCRIPT_URL + '?navidad=1'); if(!r.ok) throw new Error('HTTP ' + r.status);
@@ -137,14 +120,7 @@ function buscar(){
   }).join('');
 }
 document.getElementById('comuna').addEventListener('input', buscar);
-document.getElementById('loginForm').addEventListener('submit', async e => {
-  e.preventDefault(); const err = document.getElementById('err'); err.textContent = '';
-  const pwd = document.getElementById('pwd').value;
-  if(!(await claveValida(pwd))){ err.textContent = 'Clave incorrecta.'; return; }
-  try{ sessionStorage.setItem('bg_dash_key', pwd); }catch(_){}
-  iniciar();
-});
-(async () => { let k = null; try{ k = sessionStorage.getItem('bg_dash_key'); }catch(_){} if(k && await claveValida(k)) iniciar(); })();
+iniciar();
 </script>
 </body>
 </html>
