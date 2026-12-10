@@ -79,6 +79,8 @@ const LIMITE = '2026-12-23';   // fecha en que el pedido debe estar entregado
 const MARGEN = 1;              // días hábiles extra por la carga de temporada
 // Gran Santiago: la fecha límite la fija Biogreen (viernes 18), no el modelo.
 const LIMITE_GS = '2026-12-18';
+// Región Metropolitana (fuera de Gran Santiago) y Valparaíso: están cerca, la fecha va entre el 16 y el 17.
+const CERCA_MIN = '2026-12-16', CERCA_MAX = '2026-12-17';
 const GRAN_SANTIAGO = ['Cerrillos','Cerro Navia','Conchalí','El Bosque','Estación Central','Huechuraba','Independencia','La Cisterna','La Florida','La Granja','La Pintana','La Reina','Las Condes','Lo Barnechea','Lo Espejo','Lo Prado','Macul','Maipú','Ñuñoa','Pedro Aguirre Cerda','Peñalolén','Providencia','Pudahuel','Quilicura','Quinta Normal','Recoleta','Renca','San Joaquín','San Miguel','San Ramón','Santiago','Vitacura','Puente Alto','San Bernardo'].map(n => n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''));
 
 const DIAS = ['lun','mar','mié','jue','vie','sáb','dom'], MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -132,8 +134,10 @@ function buscar(){
     else { msg.textContent = cand.length ? 'Varias coincidencias: ' + cand.slice(0,6).map(x => tc(x[0])).join(', ') + '. Escribe el nombre completo.' : 'No tenemos datos de esa comuna.'; return; }
   }
   const esGS = GRAN_SANTIAGO.indexOf(key(c[0])) !== -1;
+  const esCerca = ['metropolitana','valparaiso'].indexOf(key(c[1])) !== -1;
   const filas = Object.keys(c[3]).map(i => { const st = c[3][i], ev = evaluar(st, DATA.hoy);
     if(esGS){ const ok = DATA.hoy <= LIMITE_GS; ev.seguro = ok ? LIMITE_GS : null; ev.probable = ok ? LIMITE_GS : null; }
+    else if(esCerca){ const ok = DATA.hoy <= CERCA_MAX; let v = ev.seguro || ev.probable || CERCA_MIN; v = v < CERCA_MIN ? CERCA_MIN : v > CERCA_MAX ? CERCA_MAX : v; ev.seguro = ok ? v : null; ev.probable = ok ? v : null; }
     return {co: DATA.couriers[i], st: st, ev: ev, hab: +i === c[2]}; });
   filas.sort((a,b) => (b.ev.seguro||'').localeCompare(a.ev.seguro||'') || (b.ev.probable||'').localeCompare(a.ev.probable||'') || a.st[2]-b.st[2]);
   out.innerHTML = '<div class="res-h">' + esc(tc(c[0])) + '</div><div class="res-sub">' + esc(c[1] || '') + ' · te sugerimos pedir hasta la fecha indicada para que llegue antes del ' + fmt(LIMITE) + '</div>' + filas.map(f => {
