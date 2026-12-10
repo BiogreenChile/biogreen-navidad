@@ -136,8 +136,7 @@ function buscar(){
     const cls = f.ev.seguro ? 'ok' : f.ev.probable ? 'prob' : 'no';
     const fecha = f.ev.seguro ? fmt(f.ev.seguro) : f.ev.probable ? fmt(f.ev.probable) : 'No alcanza';
     const fl = f.ev.seguro ? 'llega seguro' : f.ev.probable ? 'solo si todo sale normal' : 'ya no llega al ' + fmt(LIMITE);
-    const nota = f.st[3] ? ' · estimado con la región' : '';
-    return '<div class="card ' + cls + '"><div><div class="co">' + esc(f.co) + (f.hab ? '<span class="tag">el que más usamos aquí</span>' : '') + '</div><div class="det">Normalmente ' + (f.st[1] === f.st[2] ? f.st[1] + (f.st[1] === 1 ? ' día hábil' : ' días hábiles') : f.st[1] + ' a ' + f.st[2] + ' días hábiles') + nota + '</div></div><div class="fecha">' + fecha + '<span class="fl">' + fl + '</span></div></div>';
+    return '<div class="card ' + cls + '"><div><div class="co">' + esc(f.co) + '</div><div class="det">Normalmente ' + (f.st[1] === f.st[2] ? f.st[1] + (f.st[1] === 1 ? ' día hábil' : ' días hábiles') : f.st[1] + ' a ' + f.st[2] + ' días hábiles') + '</div></div><div class="fecha">' + fecha + '<span class="fl">' + fl + '</span></div></div>';
   }).join('') + whatsapp(c, filas);
 }
 function whatsapp(c, filas){
