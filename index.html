@@ -13,6 +13,13 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;background:var(--sage-50);col
 .band{background:var(--green);color:#fff;padding:22px 20px;}
 .band h1{font-size:22px;font-weight:700;max-width:760px;margin:0 auto;}
 .band p{max-width:760px;margin:4px auto 0;font-size:14px;opacity:.92;}
+.band-in{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.band-in h1,.band-in p{max-width:none;margin-left:0;margin-right:0;}
+.band-art{width:120px;height:136px;flex:none;}
+.strip{display:flex;flex-wrap:wrap;gap:4px;margin-top:14px;}
+.strip span{font-size:12px;font-weight:700;width:30px;text-align:center;padding:5px 0;background:rgba(255,255,255,.18);color:#fff;border-radius:6px;}
+.strip .we{opacity:.5;font-weight:500;} .strip .fin{background:#c0392b;}
+@media(max-width:520px){.band-art{width:84px;height:96px}}
 main{max-width:760px;margin:0 auto;padding:22px 20px 50px;}
 .hidden{display:none!important;}
 .box{background:#fff;border:1px solid var(--g200);padding:18px;margin-bottom:16px;}
@@ -42,14 +49,21 @@ button.primary:hover{background:var(--green-dark);}
 </style>
 </head>
 <body>
-<header class="band"><h1>Calendario de Navidad</h1><p id="sub">¿Hasta qué día puede ingresar un pedido y llegar antes del 23 de diciembre?</p></header>
+<header class="band"><div class="band-in"><div><h1>Calendario de Navidad</h1><p id="sub">¿Hasta qué día se puede pedir para que llegue antes del 23 de diciembre?</p><div class="strip" aria-hidden="true"><span class="">14</span><span class="">15</span><span class="">16</span><span class="">17</span><span class="">18</span><span class="we">19</span><span class="we">20</span><span class="">21</span><span class="">22</span><span class="fin">23</span></div></div><svg viewBox="0 0 150 170" class="band-art" aria-hidden="true">
+      <g stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".85"><g transform="translate(18,24)"><path d="M0-7V7M-6-3.5L6 3.5M-6 3.5L6-3.5"/></g><g transform="translate(134,38) scale(.8)"><path d="M0-7V7M-6-3.5L6 3.5M-6 3.5L6-3.5"/></g><g transform="translate(126,122) scale(.6)"><path d="M0-7V7M-6-3.5L6 3.5M-6 3.5L6-3.5"/></g><g transform="translate(22,96) scale(.7)"><path d="M0-7V7M-6-3.5L6 3.5M-6 3.5L6-3.5"/></g></g>
+      <rect x="67" y="128" width="16" height="20" fill="#8a5a2b"/>
+      <polygon points="75,20 106,62 44,62" fill="#dce9d7"/><polygon points="75,44 116,92 34,92" fill="#c8dcc1"/><polygon points="75,72 126,130 24,130" fill="#b5ceac"/>
+      <polygon points="75,4 79,15 91,15 81,22 85,33 75,26 65,33 69,22 59,15 71,15" fill="#e0a100"/>
+      <circle cx="62" cy="76" r="4.5" fill="#c0392b"/><circle cx="92" cy="100" r="4.5" fill="#e0a100"/><circle cx="58" cy="112" r="4.5" fill="#fff"/><circle cx="84" cy="60" r="4" fill="#c0392b"/><circle cx="100" cy="122" r="4" fill="#c0392b"/>
+      <g transform="translate(96,142)"><rect width="30" height="24" fill="#c0392b"/><rect x="12" width="6" height="24" fill="#e0a100"/><rect y="8" width="30" height="5" fill="#e0a100"/></g>
+      <g transform="translate(20,148)"><rect width="26" height="18" fill="#e0a100"/><rect x="10" width="6" height="18" fill="#fff"/></g>
+    </svg></div></header>
 <main>
   <section id="app">
     <div class="box">
       <label for="comuna">Escribe tu comuna</label>
       <input type="text" id="comuna" list="comunas" placeholder="Ej: Providencia, Concepción, Temuco" autocomplete="off"/>
       <datalist id="comunas"></datalist>
-      <div class="sug" id="sug"></div>
       <div class="err" id="msg"></div>
     </div>
     <div id="out"></div>
@@ -63,7 +77,6 @@ const MARGEN = 1;              // días hábiles extra por la carga de temporada
 // Gran Santiago: la fecha límite la fija Biogreen (viernes 18), no el modelo.
 const LIMITE_GS = '2026-12-18';
 const GRAN_SANTIAGO = ['Cerrillos','Cerro Navia','Conchalí','El Bosque','Estación Central','Huechuraba','Independencia','La Cisterna','La Florida','La Granja','La Pintana','La Reina','Las Condes','Lo Barnechea','Lo Espejo','Lo Prado','Macul','Maipú','Ñuñoa','Pedro Aguirre Cerda','Peñalolén','Providencia','Pudahuel','Quilicura','Quinta Normal','Recoleta','Renca','San Joaquín','San Miguel','San Ramón','Santiago','Vitacura','Puente Alto','San Bernardo'].map(n => n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''));
-const SUGERIDAS = ['Santiago','Providencia','Las Condes','Maipú','Puente Alto','Viña del Mar','Concepción','Temuco'];
 
 const DIAS = ['lun','mar','mié','jue','vie','sáb','dom'], MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const key = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -99,7 +112,6 @@ async function iniciar(){
   msg.textContent = '';
   DATA.idx = {}; DATA.comunas.forEach(c => DATA.idx[key(c[0])] = c);
   document.getElementById('comunas').innerHTML = DATA.comunas.map(c => '<option value="' + esc(tc(c[0])) + '">').join('');
-  document.getElementById('sug').innerHTML = SUGERIDAS.filter(n => DATA.idx[key(n)]).map(n => '<button type="button" onclick="elegir(\'' + n + '\')">' + n + '</button>').join('');
 }
 function elegir(n){ document.getElementById('comuna').value = n; buscar(); }
 function buscar(){
