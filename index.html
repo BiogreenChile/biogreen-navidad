@@ -41,6 +41,9 @@ button.primary:hover{background:var(--green-dark);}
 .card .fecha{font-size:22px;font-weight:700;text-align:right;white-space:nowrap;}
 .card.ok .fecha{color:var(--ok);} .card.prob .fecha{color:var(--prob);} .card.no .fecha{color:var(--no);font-size:16px;}
 .card .fl{font-size:11.5px;color:var(--g500);text-align:right;font-weight:400;display:block;}
+.wa{display:inline-flex;align-items:center;gap:10px;background:#25d366;color:#fff;font-weight:700;font-size:15px;padding:13px 20px;text-decoration:none;margin-top:6px;border-radius:6px;}
+.wa:hover{background:#1ebe5a;}
+.wa svg{width:22px;height:22px;fill:#fff;}
 .aviso{background:#fff3d6;border-left:5px solid #e0a100;color:#5c4300;padding:14px 16px;font-size:14px;line-height:1.5;margin-top:16px;}
 .nota{font-size:12.5px;color:var(--g600);line-height:1.5;margin-top:14px;}
 .cal{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;}
@@ -67,7 +70,7 @@ button.primary:hover{background:var(--green-dark);}
       <div class="err" id="msg"></div>
     </div>
     <div id="out"></div>
-    <div class="aviso"><b>Recuerda:</b> mientras más rápido ingreses tu pedido, más seguro es que llegue antes de Navidad. Es época de alta demanda y los couriers pueden demorar más de lo habitual.</div>
+    <div class="aviso"><b>Recuerda:</b> mientras más rápido ingreses tu pedido, más seguro es que llegue antes de Navidad. Es época de alta demanda y los couriers pueden demorar más de lo habitual.<br/><br/>🎉 <b>Biogreen también está presente en las fiestas de fin de año:</b> aprovecha de comprar ahora también para Año Nuevo.</div>
   </section>
 </main>
 <script>
@@ -135,7 +138,16 @@ function buscar(){
     const fl = f.ev.seguro ? 'llega seguro' : f.ev.probable ? 'solo si todo sale normal' : 'ya no llega al ' + fmt(LIMITE);
     const nota = f.st[3] ? ' · estimado con la región' : '';
     return '<div class="card ' + cls + '"><div><div class="co">' + esc(f.co) + (f.hab ? '<span class="tag">el que más usamos aquí</span>' : '') + '</div><div class="det">Normalmente ' + (f.st[1] === f.st[2] ? f.st[1] + (f.st[1] === 1 ? ' día hábil' : ' días hábiles') : f.st[1] + ' a ' + f.st[2] + ' días hábiles') + nota + '</div></div><div class="fecha">' + fecha + '<span class="fl">' + fl + '</span></div></div>';
-  }).join('');
+  }).join('') + whatsapp(c, filas);
+}
+function whatsapp(c, filas){
+  const seg = filas.map(f => f.ev.seguro).filter(Boolean).sort().pop();
+  const prob = filas.map(f => f.ev.probable).filter(Boolean).sort().pop();
+  const fecha = seg || prob;
+  if(!fecha) return '';
+  const texto = '¡Hola! 🎄 Recuerda que la fecha sugerida para pedir tus regalos de Navidad en ' + tc(c[0]) + ' es hasta el ' + fmt(fecha) + (seg ? '' : ' (y solo si todo sale normal)') + ', para que lleguen antes del 23 de diciembre. Mientras antes lo pidas, más seguro llega 🎁\n\nBiogreen también está presente en las fiestas de fin de año: aprovecha de comprar para Año Nuevo también 🎉\n\nRevisa tu comuna aquí: https://biogreenchile.github.io/biogreen-navidad/';
+  const wa = '<svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.8-.7-1.4-1.6-1.6-1.9-.2-.3 0-.4.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>';
+  return '<div><a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(texto) + '">' + wa + 'Enviar por WhatsApp</a></div>';
 }
 document.getElementById('comuna').addEventListener('input', buscar);
 iniciar();
